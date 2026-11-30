@@ -83,7 +83,7 @@ result.json status: success
 exceptions (2):
   - [warn RELATION_NOT_STATED] edge m1: the sentence names both endpoints but no relation verb (The chamber is heated to 450 °C by a tube furnace and the temperature is monitor): check that 'association' is really what the s
   - [warn SMALL_TEXT_AT_PRINT_SIZE] png: smallest text is 4.9 pt at 180 mm width (minimum 6 pt): it reaches 6 pt only at <= 220 mm width - shrink the canvas / use fewer panels per row, raise the font sizes, or print wider
-[elapsed 2s of 900]
+[elapsed 1s of 900]
 ```
 
 ## $ figctl.py spec --label invented element on purpose  < blocks
@@ -139,5 +139,5 @@ result.json status: success
 exceptions (2):
   - [warn RELATION_NOT_STATED] edge m1: the sentence names both endpoints but no relation verb (The chamber is heated to 450 °C by a tube furnace and the temperature is monitor): check that 'association' is really what the s
   - [warn SMALL_TEXT_AT_PRINT_SIZE] png: smallest text is 4.9 pt at 180 mm width (minimum 6 pt): it reaches 6 pt only at <= 220 mm width - shrink the canvas / use fewer panels per row, raise the font sizes, or print wider
-[elapsed 4s of 900]
+[elapsed 3s of 900]
 ```
