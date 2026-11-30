@@ -1,0 +1,87 @@
+=== figure
+kind: apparatus
+title: Fictional thermal analysis set-up (test)
+width_mm: 180
+font: 16
+=== group gas
+label: Gas supply
+kind: container
+=== group furnace
+label: Heated zone (450 °C)
+kind: container
+=== node cyl
+label: Nitrogen gas cylinder
+alias: gas cylinder
+kind: device
+group: gas
+badge: 1
+source: @E002.1
+=== node mfc
+label: Mass flow controller (50 mL/min)
+alias: mass flow controller; MFC
+kind: device
+group: gas
+badge: 2
+source: @E002.1
+=== node chamber
+label: Quartz sample chamber
+kind: device
+group: furnace
+badge: 3
+alias: sample chamber; chamber
+source: @E002.1 @E002.2
+=== node tc
+label: Thermocouple
+kind: device
+group: furnace
+source: @E002.2
+=== node trap
+label: Cold trap
+kind: device
+badge: 4
+source: @E002.3
+=== node ms
+label: Quadrupole mass spectrometer
+alias: mass spectrometer
+kind: device
+badge: 5
+source: @E002.3
+=== node pc
+label: Data-logging PC (every 2 s)
+alias: data-logging PC
+kind: device
+badge: 6
+source: @E002.4
+=== edge f1
+from: cyl
+to: mfc
+type: flows
+source: @E002.1
+=== edge f2
+from: mfc
+to: chamber
+type: flows
+source: @E002.1
+=== edge f3
+from: chamber
+to: trap
+type: flows
+source: @E002.1 @E002.3
+ack: the outlet gas of the chamber is what flows through the trap (two sentences)
+=== edge f4
+from: trap
+to: ms
+type: flows
+source: @E002.3
+=== edge f5
+from: ms
+to: pc
+type: flows
+source: @E002.3 @E002.4
+ack: the signal path is stated across two sentences
+=== edge m1
+from: tc
+to: chamber
+type: association
+label: monitors
+source: @E002.2
