@@ -46,7 +46,7 @@ figure: font, kind, max_node_w, title, width_mm
   graph: 7 edge(s), 0 new node(s), 2 group(s)
 figure built [draw]: canvas 1432x369 | 8 nodes, 7 edges, 2 groups, 0 charts, 0 panels | saved as v001
   -> 0 error(s), 0 open warning(s).  files in /app/output
-[elapsed 1s of 900]
+[elapsed 2s of 900]
 ```
 
 ## $ figctl.py make
@@ -115,5 +115,5 @@ result.json status: success
   [pass] edit_record_present: edit_record.json / .md list every version with its element-level diff
   [pass] png_facts: [2126, 549] px at 300 dpi, ink 16.5%, min text 6.1 pt at print width
   [pass] pdf_facts: 1 page, [510.2, 131.7] pt, fonts embedded: arial.ttf, arialbd.ttf, 23/23 labels selectable
-[elapsed 10s of 900]
+[elapsed 9s of 900]
 ```
