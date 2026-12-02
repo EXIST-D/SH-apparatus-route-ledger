@@ -4,34 +4,45 @@ Every drawn entity, relation, mark and claim with the source text it was drawn f
 
 - **node cyl  [device] 'Nitrogen gas cylinder'**
   - `E002.1` (p.1): Nitrogen carrier gas from a gas cylinder passes through a mass flow controller (MFC) at 50 mL/min into a quartz sample chamber.
+  - `E004.1` (p.1): Carrier gas flows from the gas cylinder to the mass flow controller.
 - **node mfc  [device] 'Mass flow controller (50 mL/min)'**
   - `E002.1` (p.1): Nitrogen carrier gas from a gas cylinder passes through a mass flow controller (MFC) at 50 mL/min into a quartz sample chamber.
+  - `E004.1` (p.1): Carrier gas flows from the gas cylinder to the mass flow controller.
+  - `E004.2` (p.1): Carrier gas flows from the mass flow controller to the sample chamber.
 - **node chamber  [device] 'Quartz sample chamber'**
   - `E002.1` (p.1): Nitrogen carrier gas from a gas cylinder passes through a mass flow controller (MFC) at 50 mL/min into a quartz sample chamber.
   - `E002.2` (p.1): The chamber is heated to 450 °C by a tube furnace and the temperature is monitored by a thermocouple.
+  - `E004.6` (p.1): The tube furnace transfers heat to the sample chamber.
+  - `E004.2` (p.1): Carrier gas flows from the mass flow controller to the sample chamber.
+  - `E004.3` (p.1): Outlet gas flows from the chamber to the cold trap.
 - **node tc  [device] 'Thermocouple'**
   - `E002.2` (p.1): The chamber is heated to 450 °C by a tube furnace and the temperature is monitored by a thermocouple.
 - **node trap  [device] 'Cold trap'**
   - `E002.3` (p.1): The outlet gas flows through a cold trap and is then analysed by a quadrupole mass spectrometer.
+  - `E004.3` (p.1): Outlet gas flows from the chamber to the cold trap.
+  - `E004.4` (p.1): Outlet gas flows from the cold trap to the mass spectrometer.
 - **node ms  [device] 'Quadrupole mass spectrometer'**
   - `E002.3` (p.1): The outlet gas flows through a cold trap and is then analysed by a quadrupole mass spectrometer.
+  - `E004.4` (p.1): Outlet gas flows from the cold trap to the mass spectrometer.
+  - `E004.5` (p.1): The data-logging PC receives the ion signal from the mass spectrometer.
 - **node pc  [device] 'Data-logging PC (every 2 s)'**
   - `E002.4` (p.1): The ion signal is recorded by a data-logging PC every 2 s.
-- **edge f1  cyl -flows-> mfc**
-  - `E002.1` (p.1): Nitrogen carrier gas from a gas cylinder passes through a mass flow controller (MFC) at 50 mL/min into a quartz sample chamber.
-- **edge f2  mfc -flows-> chamber**
-  - `E002.1` (p.1): Nitrogen carrier gas from a gas cylinder passes through a mass flow controller (MFC) at 50 mL/min into a quartz sample chamber.
-- **edge f3  chamber -flows-> trap**  FLAGS: warn EDGE_ENDPOINTS_SPLIT
-  - `E002.1` (p.1): Nitrogen carrier gas from a gas cylinder passes through a mass flow controller (MFC) at 50 mL/min into a quartz sample chamber.
-  - `E002.3` (p.1): The outlet gas flows through a cold trap and is then analysed by a quadrupole mass spectrometer.
-  - acknowledged: the outlet gas of the chamber is what flows through the trap (two sentences)
-- **edge f4  trap -flows-> ms**
-  - `E002.3` (p.1): The outlet gas flows through a cold trap and is then analysed by a quadrupole mass spectrometer.
-- **edge f5  ms -flows-> pc**  FLAGS: warn EDGE_ENDPOINTS_SPLIT
-  - `E002.3` (p.1): The outlet gas flows through a cold trap and is then analysed by a quadrupole mass spectrometer.
-  - `E002.4` (p.1): The ion signal is recorded by a data-logging PC every 2 s.
-  - acknowledged: the signal path is stated across two sentences
-- **edge m1  tc -association-> chamber**  FLAGS: warn RELATION_NOT_STATED
+  - `E004.5` (p.1): The data-logging PC receives the ion signal from the mass spectrometer.
+- **node heater  [device] 'Tube furnace'**
+  - `E004.6` (p.1): The tube furnace transfers heat to the sample chamber.
+- **edge e_heater_chamber  heater -energy_flow-> chamber**
+  - `E004.6` (p.1): The tube furnace transfers heat to the sample chamber.
+- **edge e_cyl_mfc  cyl -material_flow-> mfc**
+  - `E004.1` (p.1): Carrier gas flows from the gas cylinder to the mass flow controller.
+- **edge e_mfc_chamber  mfc -material_flow-> chamber**
+  - `E004.2` (p.1): Carrier gas flows from the mass flow controller to the sample chamber.
+- **edge e_chamber_trap  chamber -material_flow-> trap**
+  - `E004.3` (p.1): Outlet gas flows from the chamber to the cold trap.
+- **edge e_trap_ms  trap -material_flow-> ms**
+  - `E004.4` (p.1): Outlet gas flows from the cold trap to the mass spectrometer.
+- **edge e_ms_pc  ms -signal_flow-> pc**
+  - `E004.5` (p.1): The data-logging PC receives the ion signal from the mass spectrometer.
+- **edge e_tc_chamber  tc -association-> chamber**
   - `E002.2` (p.1): The chamber is heated to 450 °C by a tube furnace and the temperature is monitored by a thermocouple.
 - **group gas**
 - **group furnace**

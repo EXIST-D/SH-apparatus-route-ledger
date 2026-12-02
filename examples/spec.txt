@@ -2,86 +2,23 @@
 kind: apparatus
 title: Fictional thermal analysis set-up (test)
 width_mm: 180
-font: 16
-=== group gas
-label: Gas supply
-kind: container
-=== group furnace
-label: Heated zone (450 °C)
-kind: container
-=== node cyl
-label: Nitrogen gas cylinder
-alias: gas cylinder
-kind: device
-group: gas
-badge: 1
-source: @E002.1
-=== node mfc
-label: Mass flow controller (50 mL/min)
-alias: mass flow controller; MFC
-kind: device
-group: gas
-badge: 2
-source: @E002.1
-=== node chamber
-label: Quartz sample chamber
-kind: device
-group: furnace
-badge: 3
-alias: sample chamber; chamber
-source: @E002.1 @E002.2
-=== node tc
-label: Thermocouple
-kind: device
-group: furnace
-source: @E002.2
-=== node trap
-label: Cold trap
-kind: device
-badge: 4
-source: @E002.3
-=== node ms
-label: Quadrupole mass spectrometer
-alias: mass spectrometer
-kind: device
-badge: 5
-source: @E002.3
-=== node pc
-label: Data-logging PC (every 2 s)
-alias: data-logging PC
-kind: device
-badge: 6
-source: @E002.4
-=== edge f1
-from: cyl
-to: mfc
-type: flows
-source: @E002.1
-=== edge f2
-from: mfc
-to: chamber
-type: flows
-source: @E002.1
-=== edge f3
-from: chamber
-to: trap
-type: flows
-source: @E002.1 @E002.3
-ack: the outlet gas of the chamber is what flows through the trap (two sentences)
-=== edge f4
-from: trap
-to: ms
-type: flows
-source: @E002.3
-=== edge f5
-from: ms
-to: pc
-type: flows
-source: @E002.3 @E002.4
-ack: the signal path is stated across two sentences
-=== edge m1
-from: tc
-to: chamber
-type: association
-label: monitors
-source: @E002.2
+font: 19
+max_node_w: 152
+=== graph
+group gas | Gas supply | container
+group furnace | Heated zone (450 °C) | container
+node cyl | Nitrogen gas cylinder | device | gas | @E002.1 | alias: gas cylinder | badge: 1
+node mfc | Mass flow controller (50 mL/min) | device | gas | @E002.1 | alias: mass flow controller; MFC | badge: 2
+node chamber | Quartz sample chamber | device | furnace | @E002.1 @E002.2 | alias: sample chamber; chamber | badge: 3
+node tc | Thermocouple | device | furnace | @E002.2
+node trap | Cold trap | device | | @E002.3 | badge: 4
+node ms | Quadrupole mass spectrometer | device | | @E002.3 | alias: mass spectrometer | badge: 5
+node pc | Data-logging PC (every 2 s) | device | | @E002.4 | alias: data-logging PC | badge: 6
+node heater | Tube furnace | device | furnace | @E004.6
+heater -[energy_flow]-> chamber @E004.6
+cyl -[material_flow]-> mfc @E004.1
+mfc -[material_flow]-> chamber @E004.2
+chamber -[material_flow]-> trap @E004.3
+trap -[material_flow]-> ms @E004.4
+ms -[signal_flow]-> pc @E004.5
+tc -[association]-> chamber : monitors @E002.2

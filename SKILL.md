@@ -23,16 +23,15 @@ Experimental apparatus and technical-route diagram with a source ledger. Input: 
 SK=/skills/weekly-skill
 python3 $SK/scripts/figctl.py prepare            # work order, sources (sections / figures / tables / data tables), relation candidates, KIND, export constraints
 python3 $SK/scripts/figctl.py read E012 fig:2    # exact source text, by anchor (D:table#r3cValue for data cells)
-python3 $SK/scripts/figctl.py spec <<'EOF'       # the figure as blocks; verified and rebuilt at once (see "Spec blocks")
-=== node a
-label: Name as in the source
-kind: protein
-source: @E012.1
-=== edge e1
-from: a
-to: b
-type: activates
-source: @E012.1
+python3 $SK/scripts/figctl.py spec <<'EOF'       # the figure; verified against the sources and rebuilt + saved at once
+=== figure
+kind: apparatus
+title: What the figure shows
+=== graph
+group g1 | First zone | container | 1
+in g1: Name A
+Name A -> Name B @E012.1
+Name B -| Name C : label on the arrow @E012.3
 EOF
 python3 $SK/scripts/figctl.py make               # final: exports + source map + edit record + result.json
 ```
@@ -41,7 +40,8 @@ Other commands: `cites 3` / `cites Wnx7` (every sentence that mentions Figure 3 
 `prepare` prints the **raw work order and case.json**: they fix the kind of figure, formats, size and any constraints. **The work order wins.** Paths: `FIGCTL_INPUT` `/input`, `FIGCTL_WORK` `/app/work/figctl`, `FIGCTL_OUT` `/app/output`.
 
 ## Spec blocks (all fields: `figctl.py format` or `references/spec-format.md`)
-`=== figure` (kind, title, width_mm, dpi) | `=== group <id>` (label, kind compartment|container|lane, order, parent) | `=== node <id>` (label, alias, kind, group, badge, source) | `=== edge <id>` (from, to, type, label, source) | `=== chart <id>` | `=== panel <id>` | `=== drop <id>`.
+**`=== graph` is the fast way**: one line per relation, `A -> B @E012.3` (`->` activates, `-|` inhibits, `--` binds, `-P->` phosphorylates, `~>` transports, `=>` flows, `..>` indirect, `-[type]->` any type), `group <id> | <label> | <kind> | <order>`, `in <group>: A, B`, `node <id> | <label> | <kind> | <group> | @anchors | alias: x; y | badge: 3`. Nodes named in relation lines are created with that line's anchors.
+Also: `=== figure` (kind, title, width_mm, dpi) | `=== group <id>` | `=== node <id>` | `=== edge <id>` (the long form, one field per line) | `=== chart <id>` | `=== panel <id>` | `=== drop <id>`.
 A block with an existing id replaces it. **`source: @anchor` is required** on every node, edge and claim: the label must occur in the cited text, an edge needs both endpoints in the cited sentence with the stated relation word, numbers and units must be the source's.
 Your own wording: `generic: yes` (allowed, listed in `exceptions`). A deliberate choice that triggers a warning: `ack: reason`.
 
@@ -60,7 +60,7 @@ Your own wording: `generic: yes` (allowed, listed in `exceptions`). A deliberate
 
 ## Apparatus: specifics
 * **Steps.** `badge: 1..N` on the nodes of the main flow; numbers must be consecutive and follow the arrows (`STEP_NUMBERING`, `STEP_ORDER`); the numbering is compared with the order of the methods text (`STEP_VS_SOURCE_ORDER`).
-* **Flows.** `flows` / `produces` / `precedes` edges are solid blue arrows (material, signal or time order); `association` is a dotted line for a sensor / controller attached to a device (`monitors`); `feedback` for a return line.
+* **Flows.** Select `material_flow`, `signal_flow` or `energy_flow` when the cited clause identifies the transfer. Distinct stroke patterns survive grayscale printing. Each rendered typed stream has a row in `stream_register.csv` with its SVG id, endpoints, medium and evidence anchors. Use `precedes` for sequence, `association` for attachment. See [worked examples](references/domain-guide.md).
 * **Containers.** `container` groups draw a box around devices that sit in one zone (`Heated zone (450 °C)`); sibling containers are separated, never interleaved.
 * **Conditions in labels** (`450 °C`, `50 mL/min`, `5 mg`, `200 µm`) are checked number-by-number against the cited text; a unit must appear next to the number in the source.
 * **Start and end.** A route needs an input and an output node (`FLOW_NO_START_OR_END`); a node nothing touches is `FLOW_ISOLATED`.

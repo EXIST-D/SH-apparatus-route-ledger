@@ -12,7 +12,7 @@
    "layer-title",
    "layer-legend"
   ],
-  "sha256": "28fa303810e38c0f6624255e3f3cf1c239007d84640484271174ce4fd6bb2822",
+  "sha256": "8d2f7fa68200404d514f352a4f37f187e790370a334d38348fcb53074d83a403",
   "edit_record": "/app/output/edit_record.md"
  },
  "export_artifact": {
@@ -22,16 +22,16 @@
   "extra": {},
   "dpi": 300,
   "png_size_px": [
-   3904,
-   1120
+   2126,
+   549
   ],
   "print_width_mm": 180.0,
   "colour_space": "sRGB (RGB)",
   "fonts_embedded_in_pdf": [
-   "Arial Bold.ttf",
-   "Arial.ttf"
+   "arial.ttf",
+   "arialbd.ttf"
   ],
-  "min_text_pt_at_print_width": 4.9,
+  "min_text_pt_at_print_width": 6.1,
   "rendered": true
  },
  "content_map": {
@@ -45,8 +45,10 @@
     "kind": "device",
     "group": "gas",
     "sources": [
-     "E002.1"
-    ]
+     "E002.1",
+     "E004.1"
+    ],
+    "rendered": true
    },
    {
     "id": "mfc",
@@ -54,8 +56,11 @@
     "kind": "device",
     "group": "gas",
     "sources": [
-     "E002.1"
-    ]
+     "E002.1",
+     "E004.1",
+     "E004.2"
+    ],
+    "rendered": true
    },
    {
     "id": "chamber",
@@ -64,8 +69,12 @@
     "group": "furnace",
     "sources": [
      "E002.1",
-     "E002.2"
-    ]
+     "E002.2",
+     "E004.6",
+     "E004.2",
+     "E004.3"
+    ],
+    "rendered": true
    },
    {
     "id": "tc",
@@ -74,7 +83,8 @@
     "group": "furnace",
     "sources": [
      "E002.2"
-    ]
+    ],
+    "rendered": true
    },
    {
     "id": "trap",
@@ -82,8 +92,11 @@
     "kind": "device",
     "group": null,
     "sources": [
-     "E002.3"
-    ]
+     "E002.3",
+     "E004.3",
+     "E004.4"
+    ],
+    "rendered": true
    },
    {
     "id": "ms",
@@ -91,8 +104,11 @@
     "kind": "device",
     "group": null,
     "sources": [
-     "E002.3"
-    ]
+     "E002.3",
+     "E004.4",
+     "E004.5"
+    ],
+    "rendered": true
    },
    {
     "id": "pc",
@@ -100,78 +116,106 @@
     "kind": "device",
     "group": null,
     "sources": [
-     "E002.4"
-    ]
+     "E002.4",
+     "E004.5"
+    ],
+    "rendered": true
+   },
+   {
+    "id": "heater",
+    "label": "Tube furnace",
+    "kind": "device",
+    "group": "furnace",
+    "sources": [
+     "E004.6"
+    ],
+    "rendered": true
    }
   ],
   "relations": [
    {
-    "id": "f1",
+    "id": "e_heater_chamber",
+    "from": "heater",
+    "to": "chamber",
+    "type": "energy_flow",
+    "confidence": null,
+    "sources": [
+     "E004.6"
+    ],
+    "rendered": true
+   },
+   {
+    "id": "e_cyl_mfc",
     "from": "cyl",
     "to": "mfc",
-    "type": "flows",
+    "type": "material_flow",
     "confidence": null,
     "sources": [
-     "E002.1"
-    ]
+     "E004.1"
+    ],
+    "rendered": true
    },
    {
-    "id": "f2",
+    "id": "e_mfc_chamber",
     "from": "mfc",
     "to": "chamber",
-    "type": "flows",
+    "type": "material_flow",
     "confidence": null,
     "sources": [
-     "E002.1"
-    ]
+     "E004.2"
+    ],
+    "rendered": true
    },
    {
-    "id": "f3",
+    "id": "e_chamber_trap",
     "from": "chamber",
     "to": "trap",
-    "type": "flows",
+    "type": "material_flow",
     "confidence": null,
     "sources": [
-     "E002.1",
-     "E002.3"
-    ]
+     "E004.3"
+    ],
+    "rendered": true
    },
    {
-    "id": "f4",
+    "id": "e_trap_ms",
     "from": "trap",
     "to": "ms",
-    "type": "flows",
+    "type": "material_flow",
     "confidence": null,
     "sources": [
-     "E002.3"
-    ]
+     "E004.4"
+    ],
+    "rendered": true
    },
    {
-    "id": "f5",
+    "id": "e_ms_pc",
     "from": "ms",
     "to": "pc",
-    "type": "flows",
+    "type": "signal_flow",
     "confidence": null,
     "sources": [
-     "E002.3",
-     "E002.4"
-    ]
+     "E004.5"
+    ],
+    "rendered": true
    },
    {
-    "id": "m1",
+    "id": "e_tc_chamber",
     "from": "tc",
     "to": "chamber",
     "type": "association",
     "confidence": null,
     "sources": [
      "E002.2"
-    ]
+    ],
+    "rendered": true
    }
   ],
   "charts": [],
   "panels": [],
   "figure_kind": "apparatus",
-  "mode": "draw"
+  "mode": "draw",
+  "stream_register": "/app/output/stream_register.csv"
  },
  "compliance_checks": [
   {
@@ -181,8 +225,8 @@
   },
   {
    "check": "relation_type_and_direction",
-   "status": "warn",
-   "detail": "RELATION_NOT_STATED: the sentence names both endpoints but no relation verb (The chamber is heated to 450 °C by a tube furnace and "
+   "status": "pass",
+   "detail": "no problem found"
   },
   {
    "check": "numbers_units_provenance",
@@ -201,8 +245,8 @@
   },
   {
    "check": "contrast_and_print_size",
-   "status": "warn",
-   "detail": "SMALL_TEXT_AT_PRINT_SIZE: smallest text is 4.9 pt at 180 mm width (minimum 6 pt): it reaches 6 pt only at <= 220 mm width - shrink the c"
+   "status": "pass",
+   "detail": "no problem found"
   },
   {
    "check": "png_export",
@@ -227,7 +271,7 @@
   {
    "check": "legend_present",
    "status": "pass",
-   "detail": "3 legend item(s), built from what is drawn"
+   "detail": "5 legend item(s), built from what is drawn"
   },
   {
    "check": "deterministic_rebuild",
@@ -242,26 +286,23 @@
   {
    "check": "png_facts",
    "status": "pass",
-   "detail": "[3904, 1120] px at 300 dpi, ink 14.0%, min text 4.9 pt at print width"
+   "detail": "[2126, 549] px at 300 dpi, ink 16.5%, min text 6.1 pt at print width"
   },
   {
    "check": "pdf_facts",
    "status": "pass",
-   "detail": "1 page, [937.0, 268.8] pt, fonts embedded: Arial Bold.ttf, Arial.ttf, 20/20 labels selectable"
+   "detail": "1 page, [510.2, 131.7] pt, fonts embedded: arial.ttf, arialbd.ttf, 23/23 labels selectable"
   }
  ],
- "exceptions": [
-  "[warn RELATION_NOT_STATED] edge m1: the sentence names both endpoints but no relation verb (The chamber is heated to 450 °C by a tube furnace and the temperature is monitor): check that 'association' is really what the source says",
-  "[warn SMALL_TEXT_AT_PRINT_SIZE] png: smallest text is 4.9 pt at 180 mm width (minimum 6 pt): it reaches 6 pt only at <= 220 mm width - shrink the canvas / use fewer panels per row, raise the font sizes, or print wider"
- ],
+ "exceptions": [],
  "_meta": {
   "tool": "apparatus-route-ledger",
   "unfilled_fields": [],
   "edit_record": "/app/output/edit_record.json",
   "source_map": "/app/output/source_map.json",
   "issues": "/app/output/issues.json",
-  "generated_at": "2026-11-30T08:27:07Z",
-  "elapsed_s": 1,
+  "generated_at": "2026-12-02T05:27:16Z",
+  "elapsed_s": 3,
   "final": true,
   "constraints": {
    "formats": []
@@ -269,41 +310,41 @@
   "facts": {
    "png": {
     "size_px": [
-     3904,
-     1120
+     2126,
+     549
     ],
-    "ink_fraction": 0.1404,
+    "ink_fraction": 0.165,
     "ink_bbox": [
-     37,
-     46,
-     3866,
-     1070
+     18,
+     18,
+     2108,
+     525
     ],
-    "color_bins": 32,
-    "min_text_pt_at_print": 4.9
+    "color_bins": 44,
+    "min_text_pt_at_print": 6.1
    },
    "pdf": {
     "pages": 1,
     "size_pt": [
-     937.0,
-     268.8
+     510.2,
+     131.7
     ],
     "fonts": {
      "embedded_font_files": [
-      "Arial Bold.ttf",
-      "Arial.ttf"
+      "arial.ttf",
+      "arialbd.ttf"
      ],
      "fonts_in_pdf": [
       "Arial Bold",
       "Arial Regular"
      ]
     },
-    "labels": 20,
+    "labels": 23,
     "labels_not_found_as_text": 0,
-    "vector_drawings": 33
+    "vector_drawings": 40
    },
    "svg": {
-    "text_elements": 25,
+    "text_elements": 30,
     "layers": [
      "layer-groups",
      "layer-edges",
@@ -311,15 +352,15 @@
      "layer-title",
      "layer-legend"
     ],
-    "ids": 99,
+    "ids": 116,
     "duplicate_ids": [],
-    "data_src": 13
+    "data_src": 15
    },
    "fonts": {
-    "regular": "Arial.ttf",
-    "italic": "Arial Italic.ttf",
-    "bold": "Arial Bold.ttf",
-    "cjk": "STHeiti Light.ttc"
+    "regular": "arial.ttf",
+    "italic": "ariali.ttf",
+    "bold": "arialbd.ttf",
+    "cjk": "msyh.ttc"
    },
    "deterministic_rebuild": true
   }
