@@ -46,7 +46,7 @@ figure: font, kind, max_node_w, title, width_mm
   graph: 7 edge(s), 0 new node(s), 2 group(s)
 figure built [draw]: canvas 1432x369 | 8 nodes, 7 edges, 2 groups, 0 charts, 0 panels | saved as v001
   -> 0 error(s), 0 open warning(s).  files in /app/output
-[elapsed 1s of 900]
+[elapsed 2s of 900]
 ```
 
 ## $ figctl.py make
@@ -71,7 +71,7 @@ result.json status: success
   [pass] edit_record_present: edit_record.json / .md list every version with its element-level diff
   [pass] png_facts: [2126, 549] px at 300 dpi, ink 16.5%, min text 6.1 pt at print width
   [pass] pdf_facts: 1 page, [510.2, 131.7] pt, fonts embedded: arial.ttf, arialbd.ttf, 23/23 labels selectable
-[elapsed 5s of 900]
+[elapsed 4s of 900]
 ```
 
 ## $ figctl.py spec --label invented element on purpose  < blocks
@@ -83,7 +83,7 @@ figure built [draw]: canvas 1432x369 | 9 nodes, 8 edges, 2 groups, 0 charts, 0 p
   ERROR NODE_NOT_IN_SOURCE         node zz - 'Zzzq9 valve' (or its aliases) does not occur in the cited text: fix the label, the alias list or the anchor
   ERROR EDGE_NOT_IN_SOURCE         edge zze - the cited text does not mention 'Zzzq9 valve': the relation cannot come from it
   -> 2 error(s), 0 open warning(s).  files in /app/output
-[elapsed 7s of 900]
+[elapsed 6s of 900]
 ```
 
 ## $ figctl.py rollback --to v001
@@ -115,5 +115,5 @@ result.json status: success
   [pass] edit_record_present: edit_record.json / .md list every version with its element-level diff
   [pass] png_facts: [2126, 549] px at 300 dpi, ink 16.5%, min text 6.1 pt at print width
   [pass] pdf_facts: 1 page, [510.2, 131.7] pt, fonts embedded: arial.ttf, arialbd.ttf, 23/23 labels selectable
-[elapsed 11s of 900]
+[elapsed 12s of 900]
 ```

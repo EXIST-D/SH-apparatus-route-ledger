@@ -12,7 +12,7 @@
    "layer-title",
    "layer-legend"
   ],
-  "sha256": "8d2f7fa68200404d514f352a4f37f187e790370a334d38348fcb53074d83a403",
+  "sha256": "584c85ea5bc0bcd48cc46be5683c7e6634105a9fd852164acbb8e8ed125befb4",
   "edit_record": "/app/output/edit_record.md"
  },
  "export_artifact": {
@@ -302,7 +302,7 @@
   "edit_record": "/app/output/edit_record.json",
   "source_map": "/app/output/source_map.json",
   "issues": "/app/output/issues.json",
-  "generated_at": "2026-12-03T03:36:42Z",
+  "generated_at": "2026-12-03T09:56:58Z",
   "elapsed_s": 4,
   "final": true,
   "constraints": {

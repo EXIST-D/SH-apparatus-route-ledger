@@ -10,7 +10,7 @@ Experimental apparatus and technical-route diagram with a source ledger. Input: 
 **Flow order and conditions: numbered steps follow the flow, and every temperature / time / rate / size in a label is the source's own.** Nothing here calls a model or the network; every element is checked against the sources by rules, and an element that fails is left out of the figure and listed.
 
 
-工单给出设备接口名时，在 edge 块使用 from_port 和 to_port，引用同时标明设备和接口的来源。读取 connection_ports.csv 对照每条连线的输出端、输入端、源接口名称及实际 SVG 接入坐标。仅给出设备名时留空接口字段。
+工单给出设备接口名时，在 edge 块使用 from_port 和 to_port，引用同时标明设备和接口的来源。读取 connection_ports.csv 对照每条连线的输出端、输入端、源接口名称及实际 SVG 接入坐标。仅给出设备名时留空接口字段。 专项回归可用 python scripts/verify_print_ports.py . <空的验证目录> --check 复跑，SVG、PNG、PDF 和核对结果都保存在该目录。 有多个工况时，每个分支的 condition、from_port、to_port 和流型均应对应同一条传输记录。图上按起端 → 终端标注接口。
 
 ## Budget: 64 model requests, 900 seconds - plan for about 8-12 requests
 | step | requests | what |

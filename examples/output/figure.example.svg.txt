@@ -44,9 +44,9 @@
     </g>
     <g id="edge-e_tc_chamber" data-label="tc association chamber" data-src="E002.2" data-role="edge">
       <line id="edge-e_tc_chamber-line" x1="739.24" y1="213.90" x2="739.24" y2="175.50" stroke="#777777" stroke-width="1.6" stroke-dasharray="2 4" stroke-linejoin="round" stroke-linecap="round"/>
-      <rect id="edge-e_tc_chamber-label-bg" x="745.24" y="182.55" width="71.50" height="21.25" rx="0.00" fill="#ffffff" stroke="none" opacity="0.85"/>
+      <rect id="edge-e_tc_chamber-label-bg" x="748.24" y="184.07" width="71.50" height="21.25" rx="0.00" fill="#ffffff" stroke="none" opacity="0.85"/>
       <g id="edge-e_tc_chamber-label" data-label="monitors">
-        <text id="edge-e_tc_chamber-label-r0" x="748.24" y="198.70" font-size="17.00" fill="#333" xml:space="preserve">monitors</text>
+        <text id="edge-e_tc_chamber-label-r0" x="751.24" y="200.22" font-size="17.00" fill="#333" xml:space="preserve">monitors</text>
       </g>
     </g>
   </g>
