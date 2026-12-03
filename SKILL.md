@@ -62,6 +62,7 @@ Your own wording: `generic: yes` (allowed, listed in `exceptions`). A deliberate
 **An element with an error is NOT drawn** (it stays in `figure.source.json`): fix it and resend the block. The figure never shows what the sources do not support.
 
 ## Apparatus: specifics
+* Use `kind: decision` for a documented decision point in a technical route. Each branch edge can use `condition: <exact phrase>` from its citation. The decision diamond and its legend remain editable; verify that each labelled branch leads to the stated outcome. Ordinary apparatus components remain device nodes.
 * **Steps.** `badge: 1..N` on the nodes of the main flow; numbers must be consecutive and follow the arrows (`STEP_NUMBERING`, `STEP_ORDER`); the numbering is compared with the order of the methods text (`STEP_VS_SOURCE_ORDER`).
 * **Flows.** Select `material_flow`, `signal_flow` or `energy_flow` when the cited clause identifies the transfer. Distinct stroke patterns survive grayscale printing. Each rendered typed stream has a row in `stream_register.csv` with its SVG id, endpoints, medium and evidence anchors. Use `precedes` for sequence, `association` for attachment. See [worked examples](references/domain-guide.md).
 * **Containers.** `container` groups draw a box around devices that sit in one zone (`Heated zone (450 °C)`); sibling containers are separated, never interleaved.
