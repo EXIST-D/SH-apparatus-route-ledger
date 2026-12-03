@@ -1,89 +1,34 @@
 ---
 name: apparatus-route-ledger
-description: "Draw an experimental apparatus (devices, connections, gas / liquid / signal flow) or a technical route / workflow (numbered steps, conditions) from a methods text or paper PDF as a layered editable SVG plus PNG and PDF. Devices, conditions with numbers and units (temperatures, flow rates, times, sizes) and every connection must be found in the cited methods sentence; step numbers must run 1..N in the direction of the flow and agree with the order of the text; flows must have a start and an end, sensors / controllers are attached with association lines, groups (gas supply, heated zone) never interleave. Text fit, print size, fonts, element-level edit record. Use for apparatus, set-up, flow chart, protocol, pipeline, technical-route figure tasks. English and Chinese."
+description: 从设备清单、方法段或工单生成可编辑的装置与技术路线图，核对设备接口、流向及条件分支，支持编辑指定 SVG 并导出 PNG、PDF。
 ---
 
-# apparatus-route-ledger
+# 实验装置与技术路线
 
-Experimental apparatus and technical-route diagram with a source ledger. Input: the case's source material (paper PDF, text, data tables, an SVG to edit) and `artifacts/figure-workorder.json`. Output (`/app/output`): `figure.svg` (layered, editable text), `figure.png`, `figure.pdf`, `figure.source.json` (the spec that rebuilds it),
-`source_map.md|json` (every element -> the source text it came from), `edit_record.md|json` (versions + element diff), `issues.json`, `result.json` (all `output_contract` fields + `case_id`).
-**Flow order and conditions: numbered steps follow the flow, and every temperature / time / rate / size in a label is the source's own.** Nothing here calls a model or the network; every element is checked against the sources by rules, and an element that fails is left out of the figure and listed.
+读取 `/input/case.json`、`task.md`、材料和实际工单。确认生成或编辑模式，列出要求保留的原件、需要解释的输入输出、运行工况及印刷尺寸。每条管路应能回答哪个设备的哪个接口向哪里输送什么。
 
+## 新绘装置或路线
 
-工单给出设备接口名时，在 edge 块使用 from_port 和 to_port，引用同时标明设备和接口的来源。读取 connection_ports.csv 对照每条连线的输出端、输入端、源接口名称及实际 SVG 接入坐标。仅给出设备名时留空接口字段。 专项回归可用 python scripts/verify_print_ports.py . <空的验证目录> --check 复跑，SVG、PNG、PDF 和核对结果都保存在该目录。 有多个工况时，每个分支的 condition、from_port、to_port 和流型均应对应同一条传输记录。图上按起端 → 终端标注接口。
+1. 运行 `python /skills/weekly-skill/scripts/figctl.py prepare`，再用同一 CLI 的 `read` 核对证据段或表格行。原文没有给出接口名时将接口字段留空。传感器装在腔体上的位置关系用 `association`，采集信号另记为独立有向边。
+2. 参照 [完整示例](examples/spec.txt) 在工作目录写 blocks 文件。设备、步骤、决策分别用 `device`、`step`、`decision`。物料、信号、能量使用各自流型。多条边共用设备时用独立的 `=== edge <id>`，逐条填写 `from`、`to`、`type`、`source`。已知端口和工况再填 `from_port`、`to_port`、`condition`。核对否定条件及分支终点。按材料区分已断开和状态未知的接口，并在结果中说明。[流型与来源示例](references/domain-guide.md)
+3. 运行 `python /skills/weekly-skill/scripts/figctl.py spec < /app/work/blocks.txt`，再运行同一 CLI 的 `make`。用 `stream_register.csv` 对照介质和方向，用 `connection_ports.csv` 对照源接口、设备和 SVG 实际接入坐标。遇到隔离的边，在 `issues.json` 定位依据，修正后再出图。
 
-## Budget: 64 model requests, 900 seconds - plan for about 8-12 requests
-| step | requests | what |
-|-|-|-|
-| 1 | 1 | `prepare`: prints the work order, finds and indexes the sources, lists candidate relations / tables, and **delivers a first figure at once** (flagged DRAFT until you replace it) |
-| 2 | 1-3 | `read` the sentences / cells that matter (`read E012 fig:2 D:table`) |
-| 3 | 1-3 | `spec` blocks (the whole figure in one or two calls); read the verification printout and fix errors |
-| 4 | 1 | `make` (final build, records, `result.json`) |
-**After ~600 s run `make` and stop.** `status` shows the time used.
+## 编辑给定装置图
 
-## Quick start (`SK` = directory of this file)
-```bash
-SK=/skills/weekly-skill
-python3 $SK/scripts/figctl.py prepare            # work order, sources (sections / figures / tables / data tables), relation candidates, KIND, export constraints
-python3 $SK/scripts/figctl.py read E012 fig:2    # exact source text, by anchor (D:table#r3cValue for data cells)
-python3 $SK/scripts/figctl.py spec <<'EOF'       # the figure; verified against the sources and rebuilt + saved at once
-=== figure
-kind: apparatus
-title: What the figure shows
-=== graph
-group g1 | First zone | container | 1
-in g1: Name A
-Name A -> Name B @E012.1
-Name B -| Name C : label on the arrow @E012.3
-EOF
-python3 $SK/scripts/figctl.py make               # final: exports + source map + edit record + result.json
+用 `prepare --source-svg <输入目录内的相对路径>` 选择原稿，运行 `inventory` 获取线路、端口和标签 ID。将含 `target`、`op`、`reason` 的 `=== edit` 块送入 `edit`，再运行 `make`。原图含嵌套变换或 CSS 箭头时，需独立核对最终画布坐标、实际箭头端和受保护对象。接口坐标表来自新绘布局。编辑外部 SVG 后应检查实际原图和修改记录。
+
+**改接已有线路。** 运行 `prepare --source-svg original.svg` 与 `inventory --geometry`，核对源端口、目标端口、当前路径 d 和箭头。把起止设备及接口对应到工单的同一条有向记录，把必须保留的装置和图例列入 protected。在工作目录写 JSON，以下 ID、路径、转折点及引用均须换成当前材料的值。
+
+```json
+{"protected":["meter","display","legend"],"routes":[{
+  "id":"readout","from":{"id":"OUT"},"to":{"id":"B"},
+  "old":{"d":"M100 40H210"},"old_markers":["arrow",null,null],"arrow":"arrow",
+  "via":[[160,40],[160,90]],
+  "citation":{"file":"order.json","pointer":"/readout","quote":"Reading goes from OUT to B."}}]}
 ```
-**A complete worked spec** (with its invented source in `examples/input/`) is `examples/spec.txt`: read it before writing yours; `examples/output/` shows the records it produced.
-Other commands: `cites 3` / `cites Wnx7` (every sentence that mentions Figure 3 / a name: start here when the work order names a figure), `format` (all block fields), `rels` (relation candidate sentences), `check`, `status`, `versions`, `diff`, `rollback --to v002`, `inventory` + `edit` (SVG that came with the task), `probe`, `mode kind=<kind>`; `python3 $SK/scripts/selftest.py` (about 20 s).
-`prepare` prints the **raw work order and case.json**: they fix the kind of figure, formats, size and any constraints. **The work order wins.** Paths: `FIGCTL_INPUT` `/input`, `FIGCTL_WORK` `/app/work/figctl`, `FIGCTL_OUT` `/app/output`.
 
-## Spec blocks (all fields: `figctl.py format` or `references/spec-format.md`)
-**`=== graph` is the fast way**: one line per relation, `A -> B @E012.3` (`->` activates, `-|` inhibits, `--` binds, `-P->` phosphorylates, `~>` transports, `=>` flows, `..>` indirect, `-[type]->` any type), `group <id> | <label> | <kind> | <order>`, `in <group>: A, B`, `node <id> | <label> | <kind> | <group> | @anchors | alias: x; y | badge: 3`. Nodes named in relation lines are created with that line's anchors.
-Also: `=== figure` (kind, title, width_mm, dpi) | `=== group <id>` | `=== node <id>` | `=== edge <id>` (the long form, one field per line) | `=== chart <id>` | `=== panel <id>` | `=== drop <id>`.
-A block with an existing id replaces it. **`source: @anchor` is required** on every node, edge and claim: the label must occur in the cited text, an edge needs both endpoints in the cited sentence with the stated relation word, numbers and units must be the source's.
-Your own wording: `generic: yes` (allowed, listed in `exceptions`). A deliberate choice that triggers a warning: `ack: reason`.
+运行 `python /skills/weekly-skill/scripts/figctl.py bind /app/work/plan.json`。结构化引用行的 from、to 要与端口名吻合。材料名称不同于 SVG id 时，在端口对象里加 name。也可引用文本中的唯一原句。圆形与矩形端口默认取中心，其他形状可用 at 指定端口自身坐标，via 使用根 viewBox 坐标。工具将端点换算为线路自己的坐标，对照原 d、原箭头与受保护对象，重设起点、中段、终点箭头。`make` 重放修订。打开 `edit_proof.json`，用其中的实际端点、误差、箭头及证据核对原稿。对物料、信号和工况分支逐条核查。复杂 CSS 和嵌套视口可安装 Playwright 与 Chromium 读取浏览器几何；普通 SVG 仿射变换另有离线核验。
 
-## What is verified (full list: `references/checks.md`)
-| check | meaning |
-|-|-|
-| source_grounding | every node / edge / group / card has an anchor that exists; label (or alias) occurs in the cited text; endpoints of an edge occur in the cited text; quotes are verbatim |
-| relation_type_and_direction | the edge type matches the relation word of the sentence (activates / inhibits / binds / ...), direction vs active / passive voice, location cues, step order, flow start / end |
-| numbers_units_provenance | numbers, units, error-bar kind in labels / callouts / charts are in the cited text or the table |
-| data_mapping_readback | charts: each mark read back through the axis equals its table cell; zero-based bars, clipped axes, duplicates, legend = series |
-| layout_and_text_fit | nothing overlaps, text fits its box and the canvas, containers do not interleave, edges avoid nodes |
-| contrast_and_print_size | text contrast >= 4.5:1, smallest text in pt at the print width |
-| png / pdf / svg export, fonts | pixels not blank / clipped; PDF vector, text selectable, fonts embedded; SVG valid, layered, unique ids, text editable; CJK font present when needed |
-| deterministic_rebuild, edit_record | the saved spec rebuilds the identical SVG; every version has an element-level diff |
-**An element with an error is NOT drawn** (it stays in `figure.source.json`): fix it and resend the block. The figure never shows what the sources do not support.
+## 交付
 
-## Apparatus: specifics
-* Use `kind: decision` for a documented decision point in a technical route. Each branch edge can use `condition: <exact phrase>` from its citation. The decision diamond and its legend remain editable; verify that each labelled branch leads to the stated outcome. Ordinary apparatus components remain device nodes.
-* **Steps.** `badge: 1..N` on the nodes of the main flow; numbers must be consecutive and follow the arrows (`STEP_NUMBERING`, `STEP_ORDER`); the numbering is compared with the order of the methods text (`STEP_VS_SOURCE_ORDER`).
-* **Flows.** Select `material_flow`, `signal_flow` or `energy_flow` when the cited clause identifies the transfer. Distinct stroke patterns survive grayscale printing. Each rendered typed stream has a row in `stream_register.csv` with its SVG id, endpoints, medium and evidence anchors. Use `precedes` for sequence, `association` for attachment. See [worked examples](references/domain-guide.md).
-* **Containers.** `container` groups draw a box around devices that sit in one zone (`Heated zone (450 °C)`); sibling containers are separated, never interleaved.
-* **Conditions in labels** (`450 °C`, `50 mL/min`, `5 mg`, `200 µm`) are checked number-by-number against the cited text; a unit must appear next to the number in the source.
-* **Start and end.** A route needs an input and an output node (`FLOW_NO_START_OR_END`); a node nothing touches is `FLOW_ISOLATED`.
-* **Kinds.** `device` (grey), `material` / `input` / `output` (teal), `process` / `step` (green), `result` (orange).
-* A figure is `kind: apparatus` (left-to-right) or `kind: route` (left-to-right with numbered steps); `mode: tb` in the figure block draws it top-down.
-
-## Editing
-* **Own figure**: resend the blocks that change (`=== node a` ... or `=== drop a`); add `reason:` to the block. `figctl.py diff` shows the element ids added / removed / changed; unchanged elements keep geometry, text and source anchors.
-* **An SVG that came with the task** is the source: `figctl.py inventory` lists elements, `figctl.py edit` applies `=== edit` blocks (set_text, set_attr, recolor, move, delete, add_text) **in place**, refuses an edit that invents a number, and `make` proves the rest is byte-identical (`edit_record.md`: leaf elements untouched).
-
-## Outputs
-`figure.svg` `figure.png` `figure.pdf` (+ `figure.tiff` / `.eps` only when the work order asks) `figure.source.json` `source_map.json|md` `datamap.csv|json` (charts) `edit_record.json|md` `issues.json` `change_log.md` `result.json`.
-`status`: `success` only if nothing failed and the figure is not a draft; `partial` (reasons in `exceptions`); `failed` (no figure); `cannot_determine` (no readable source).
-
-## Exceptions to report, never hide
-a draft not yet replaced - elements left out because verification failed - generic labels - warnings not acknowledged - values computed (mean of listed rows) - cells not drawn (empty / non-numeric) - fonts missing or substituted - EPS / CMYK limits - print size too small - parser warnings. All land in `result.json` -> `exceptions`.
-
-## Dependencies
-Python 3.9+, `pymupdf`, `Pillow`, `lxml`, `numpy` (optional: `openpyxl` for XLSX, OCR for scanned PDFs, LibreOffice / rsvg-convert / inkscape only to export an SVG that came with the task). `figctl.py probe` reports what exists. A Latin font file (Arial, Liberation Sans or DejaVu) is needed; a CJK font for Chinese labels.
-
-## Examples and honesty notes
-`examples/` has an invented source, the spec, the failure-path spec, and the real outputs of that run (an example, not an organiser case, not a score). `README.md` lists what was tested and what was not.
+按工单宽度打开最终 SVG、PNG、PDF，检查并行管线、条件文字、灰度线型、字号和字形。用 `source_map.json` 和 `edit_record.json` 将关键设备、流向与改动对应到材料。按实际 `case_id`、`output_contract` 和文件名检查 `/app/output/result.json`。对未证实的连接、被隔离的分支和导出异常记录具体影响。[规格语法](references/spec-format.md) · [安装与复测](README.md)

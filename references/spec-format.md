@@ -33,11 +33,11 @@ A node created by a relation line gets that line's anchors (its label must occur
 `label`; `kind` compartment (a horizontal band, ordered by `order`) | lane | container (a dashed box around its members) | stage | panel; `parent` (nesting); `order` (number); `source`; `fill`; `reason`; `ack`.
 
 ## === node <id>
-`label` (the source's words; `*italic*`, `_{sub}`, `^{sup}` markup allowed: `H_{2}O`); `alias` (synonyms that occur in the source: `alias: MFC; mass flow controller`); `kind` gene | protein | complex | molecule | process | step | device | material | input | output | cell | organelle | result | text;
+`label` (the source's words; `*italic*`, `_{sub}`, `^{sup}` markup allowed: `H_{2}O`); `alias` (synonyms that occur in the source: `alias: MFC; mass flow controller`); `kind` gene | protein | complex | molecule | process | step | device | material | input | output | cell | organelle | result | decision | text;
 `group`; `badge` (step number); `value` (a number with unit that must be in the cited text); `generic: yes` (your own wording: allowed, but listed in exceptions); `italic`; `fill`; `stroke`; `source`; `reason`; `ack`.
 
 ## === edge <id>
-`from`, `to` (node ids); `type` activates | inhibits | binds | phosphorylates | transports | produces | flows | precedes | feedback | part_of | association; `label`; `confidence: indirect` (dashed); `route: feedback` (closing edge of a loop, kept out of the layering); `source` (must name BOTH endpoints in one sentence); `reason`; `ack`.
+`from`, `to` (node ids); `type` activates | inhibits | binds | phosphorylates | transports | produces | flows | precedes | feedback | part_of | association | material_flow | signal_flow | energy_flow; `label`; `from_port`; `to_port`; `condition`; `confidence: indirect` (dashed); `route: feedback` (closing edge of a loop, kept out of the layering); `source` (must name BOTH endpoints in one sentence); `reason`; `ack`.
 
 ## === legend
 `show: yes|no`; bullet lines `- label | #fill | #stroke` add custom entries. The legend is otherwise built from the node kinds and edge types that are drawn.
@@ -51,25 +51,10 @@ A node created by a relation line gets that line's anchors (its label must occur
 `node` blocks with `group: <panel id>` and the `edge` blocks between them are drawn as a small flow inside the panel.
 
 ## === edit <id>   (only `figctl.py edit`, for an SVG that came with the task)
-`op` set_text | set_attr | recolor | move | delete | add_text; `target` (element id or locator such as `text[3]`; `figctl.py inventory` lists them); `text`; `name` + `value`; `from` + `to` (hex colours); `dx` + `dy`; `reason` (required); `source: @anchor`.
+`op` set_text | replace_text (old + text) | set_attr | recolor | move | delete | add_text; `target` (element id or locator such as `text[3]`; `figctl.py inventory` lists them); `text`; `name` + `value`; `from` + `to` (hex colours); `dx` + `dy`; `reason` (required); `source: @anchor`.
 Numbers in new text must be in the old text or in a cited anchor; a refused edit changes nothing.
 
 ## Acknowledging a warning
 Warnings (not errors) on a node / edge / group can be accepted with `ack: why this is right` on that block: they leave `exceptions` and are recorded in `source_map.md`.
 
-
-# 从装置连接到可核对的流股表
-
-先列设备和步骤，再逐条核对“从哪里来、传递什么、到哪里去”。有编号的步骤用 `precedes`，传感器安装位置用 `association`。对于有明确介质和方向的连接，把介质类型写在边上。
-
-| 材料中的表述 | 图面编码 | 紧凑规格示例 |
-|---|---|---|
-| Tank supplies water to Basin | 物料，实线箭头 | `Tank -[material_flow]-> Basin @E001.1` |
-| Display receives readings from Sensor | 信息，短点线箭头 | `Sensor -[signal_flow]-> Display @E002.1` |
-| Lamp delivers light to Probe | 能量，长划线箭头 | `Lamp -[energy_flow]-> Probe @E003.1` |
-
-运行 `figctl.py rels` 可从原文定位包含传输动作和介质的句子。分流用起点相同的两条边，合流用终点相同的两条边，各引相应句子。回流保留介质类型并加 `!feedback`。多条边接到设备同一侧时，按声明顺序分配接入点；可调整声明顺序并复核交叉数。渲染后的每条分类流股在 `stream_register.csv` 占一行。用第一列定位 SVG 元素，用最后一列读取来源。线型是本工具图例约定。
-
-设备条件应采用材料里的数值和单位。例如“每 5 s 采样，质量 20 mg”支持标签“Sensor (5 s)”。写成“Sensor (5 mg)”会触发 `CONDITION_UNIT_MISMATCH`。核验覆盖常用质量、温度、时间、体积流率等单位。超出这些单位或存在设备简称、共指、省略时，逐项回读方法段。运行 `python scripts/selftest.py` 可复现中英文检查。
-
-设备标签、流向箭头和流股表的组织方式参考西北大学过程设计课程。[Northwestern University, Process flow diagram](https://processdesign.mccormick.northwestern.edu/index.php/Process_flow_diagram)
+See [apparatus flow examples](domain-guide.md) for typed transfers and interface checks.
