@@ -115,5 +115,5 @@ result.json status: success
   [pass] edit_record_present: edit_record.json / .md list every version with its element-level diff
   [pass] png_facts: [2126, 549] px at 300 dpi, ink 16.5%, min text 6.1 pt at print width
   [pass] pdf_facts: 1 page, [510.2, 131.7] pt, fonts embedded: arial.ttf, arialbd.ttf, 23/23 labels selectable
-[elapsed 9s of 900]
+[elapsed 8s of 900]
 ```

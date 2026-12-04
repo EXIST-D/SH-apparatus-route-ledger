@@ -302,7 +302,7 @@
   "edit_record": "/app/output/edit_record.json",
   "source_map": "/app/output/source_map.json",
   "issues": "/app/output/issues.json",
-  "generated_at": "2026-12-03T15:14:32Z",
+  "generated_at": "2026-12-04T04:09:38Z",
   "elapsed_s": 3,
   "final": true,
   "constraints": {

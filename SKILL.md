@@ -13,6 +13,8 @@ description: 从设备清单、方法段或工单生成可编辑的装置与技�
 2. 参照 [完整示例](examples/spec.txt) 在工作目录写 blocks 文件。设备、步骤、决策分别用 `device`、`step`、`decision`。物料、信号、能量使用各自流型。多条边共用设备时用独立的 `=== edge <id>`，逐条填写 `from`、`to`、`type`、`source`。已知端口和工况再填 `from_port`、`to_port`、`condition`。核对否定条件及分支终点。按材料区分已断开和状态未知的接口，并在结果中说明。[流型与来源示例](references/domain-guide.md)
 3. 运行 `python /skills/weekly-skill/scripts/figctl.py spec < /app/work/blocks.txt`，再运行同一 CLI 的 `make`。用 `stream_register.csv` 对照介质和方向，用 `connection_ports.csv` 对照源接口、设备和 SVG 实际接入坐标。遇到隔离的边，在 `issues.json` 定位依据，修正后再出图。
 
+跨工况使用同一物理接口时，在同一设备上复用原文接口名。导出的端口圆环可在 SVG 中单独选中，`connection_ports.csv` 里该设备和端口的坐标应相同。按工况逐条检查，明确停用与尚未确认的流向分别记录在 `issues.json`。
+
 ## 编辑给定装置图
 
 用 `prepare --source-svg <输入目录内的相对路径>` 选择原稿，运行 `inventory` 获取线路、端口和标签 ID。将含 `target`、`op`、`reason` 的 `=== edit` 块送入 `edit`，再运行 `make`。原图含嵌套变换或 CSS 箭头时，需独立核对最终画布坐标、实际箭头端和受保护对象。接口坐标表来自新绘布局。编辑外部 SVG 后应检查实际原图和修改记录。
