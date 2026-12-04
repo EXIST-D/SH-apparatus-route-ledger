@@ -216,6 +216,7 @@
   "figure_kind": "apparatus",
   "mode": "draw",
   "stream_register": "/app/output/stream_register.csv",
+  "stream_states": "/app/output/stream_states.csv",
   "connection_ports": "/app/output/connection_ports.csv"
  },
  "compliance_checks": [
@@ -302,8 +303,8 @@
   "edit_record": "/app/output/edit_record.json",
   "source_map": "/app/output/source_map.json",
   "issues": "/app/output/issues.json",
-  "generated_at": "2026-12-04T04:09:38Z",
-  "elapsed_s": 3,
+  "generated_at": "2026-12-04T11:51:54Z",
+  "elapsed_s": 4,
   "final": true,
   "constraints": {
    "formats": []

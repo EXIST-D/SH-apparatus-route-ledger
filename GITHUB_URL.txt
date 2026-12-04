@@ -1,1 +1,1 @@
-https://github.com/EXIST-D/SH-apparatus-route-ledger
+https://github.com/EXIST-D/SH-apparatus-route-ledger/tree/v1.7.0

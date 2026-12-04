@@ -17,7 +17,7 @@
     ["light", "Lamp", "energy_flow", "Probe", 3, "", ""],
     ["liquid", "泵站", "material_flow", "水槽", 4, "", ""],
     ["spliced_medium", "Tank", "signal_flow", "Basin", 6, "", "STREAM_UNVERIFIED"],
-    ["no_transfer", "Tank", "material_flow", "Basin", 7, "", "STREAM_UNVERIFIED"]
+    ["no_transfer", "Tank", "material_flow", "Basin", 7, "", "STREAM_INACTIVE"]
   ],
   "conditions": [
     ["supported", "Sensor (5 s)", ""],
