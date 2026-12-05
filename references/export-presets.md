@@ -12,3 +12,5 @@
 | colour | sRGB; palette Okabe-Ito (colour-blind safe); series differ by shape as well as colour; text contrast >= 4.5:1 is checked on node boxes |
 
 PNG and PDF are produced by the skill's own renderers from the same scene as the SVG, so all three agree; an SVG that came with the task is exported through rsvg-convert / inkscape / LibreOffice when present, otherwise through pymupdf (fonts replaced by Times - flagged in the record).
+
+The work order may provide `width_mm`, `dpi`, and `min_font_pt` as numbers in its `export` object. Explicit figure block settings can also set these values for newly drawn figures.

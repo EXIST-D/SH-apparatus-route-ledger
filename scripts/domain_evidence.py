@@ -140,6 +140,55 @@ _UNKNOWN_VALUE = re.compile(
     r"\b" + _PARAMETER + r"\s+(?:(?:is|was|remains)\s+)?(?:unknown|unreported|unspecified|not\s+(?:known|reported|specified))\b|"
     r"(?:流速|流量|压力|温度|体积|浓度|频率)(?:尚未报告|未报告|未知|不详|待确认)|(?:未知|未报告)的(?:流速|流量|压力|温度|体积|浓度|频率)", re.I)
 
+_ORIGIN = re.compile(r"\b(?:from|by)\b|从|由", re.I)
+_DESTINATION = re.compile(r"\b(?:to|into)\b|流向|流入|送至|送入|传至|至|向", re.I)
+_RECEIVES = re.compile(r"\breceiv\w*\b|接收", re.I)
+_IN_TRANSIT = re.compile(r"\b(?:flow\w*|pass(?:es|ed)?)\b", re.I)
+_FEEDS = re.compile(r"\b(?:feed\w*|fed|suppl\w*)\b", re.I)
+_ZH_DELIVERY = re.compile(r"\s*(?:输送|传输|传递|发送|供给|送出|送来|提供|流去)")
+_ZH_RECEIPT = re.compile(r"\s*接收")
+_PASSIVE_TRANSFER = re.compile(
+    r"\b(?:is|was|are|were|be)\s+(?:\w+ly\s+)?"
+    r"(?:sent|transmitted|transferred|delivered|supplied|fed|pumped|routed|conveyed)\b", re.I)
+_PORT_PREFIX = re.compile(
+    r"\s*(?:(?:the|a|an)\s+)?"
+    r"(?:(?:inlet|outlet|input|output|port|interface)\s+[\w.-]+\s+"
+    r"(?:of|on|at)\s+(?:the\s+)?)?", re.I)
+
+
+def endpoint_follows(marker, text):
+    """The first role marker must lead to this endpoint, optionally via a named port."""
+    match = marker.search(text)
+    return bool(match and _PORT_PREFIX.fullmatch(text[match.end():]))
+
+
+def transfer_order(clause, left, right):
+    """Return whether the first mention is the sender, or None for an unbound pair."""
+    before = clause[:left.start()]
+    between = clause[left.end():right.start()]
+    after = clause[right.end():]
+    if re.fullmatch(r"\s*(?:向|给)\s*", between) and _ZH_DELIVERY.match(after):
+        return True
+    if re.fullmatch(r"\s*(?:从|由)\s*", between) and _ZH_RECEIPT.match(after):
+        return False
+    verb = TRANSFER.search(between)
+    if verb and _RECEIVES.fullmatch(verb.group()):
+        return False if endpoint_follows(_ORIGIN, between[verb.end():]) else None
+    if (_PASSIVE_TRANSFER.search(before) or _IN_TRANSIT.search(before)) and endpoint_follows(_DESTINATION, before):
+        return False if endpoint_follows(_ORIGIN, between) else None
+    if verb:
+        destination = between if _DESTINATION.fullmatch(verb.group()) else between[verb.end():]
+        if endpoint_follows(_DESTINATION, destination):
+            # Explicit "from X" names the source even when another device is the subject.
+            return True if not _ORIGIN.search(between[verb.end():]) else None
+        if _FEEDS.fullmatch(verb.group()) and _PORT_PREFIX.fullmatch(destination):
+            if re.match(r"\s+with\b", after):
+                return True
+        return None
+    if TRANSFER.search(before) and endpoint_follows(_ORIGIN, before):
+        return True if endpoint_follows(_DESTINATION, between) else None
+    return None
+
 
 def stream_issue(kind, sentences, u_patterns, v_patterns, condition=None):
     """Use only clauses naming both devices. Remove device names before identifying the medium."""
@@ -165,17 +214,18 @@ def stream_issue(kind, sentences, u_patterns, v_patterns, condition=None):
             for a in us:
                 for b in vs:
                     left, right = sorted((a, b), key=lambda m: m.start())
-                    mid = clause[left.end():right.start()]
-                    if not (TRANSFER.search(mid) or re.search(r"\b(?:to|into|from|by|through)\b|送至|送入|传至|流入|向|至|从|由", mid, re.I)):
+                    sender_first = transfer_order(clause, left, right)
+                    if sender_first is None:
                         continue
-                    # "B receives ... from A" / "to B from A" versus "from A to B".
-                    backwards = bool(re.search(r"\b(?:from|by)\s*(?:the\s*)?$|从\s*$|由\s*$", mid))
+                    if (a.start() < b.start()) != sender_first:
+                        evidence.add("reverse")
+                        continue
                     if re.search(r"\b(?:may|might|could|possibly|whether|unknown|unconfirmed)\b|可能|或许|尚不明确|未知|待确认", words, re.I):
                         evidence.add("uncertain")
                     elif re.search(r"\b(?:not|never)\b|没有|并未|未向", words):
                         evidence.add("negated")
                     else:
-                        evidence.add("forward" if (a.start() < b.start()) != backwards else "reverse")
+                        evidence.add("forward")
     if evidence == {"forward"}:
         return None
     if evidence == {"reverse"}:

@@ -23,6 +23,7 @@ import csv
 import domain_evidence
 import glob
 import json
+import math
 import os
 import re
 import shutil
@@ -156,15 +157,35 @@ def detect_kind(case, wo, task, conf):
 def extract_constraints(case, wo, task):
     c = {}
     blob = " ".join([json.dumps(wo or {}, ensure_ascii=False), json.dumps(case or {}, ensure_ascii=False), task or ""])
-    m = re.search(r"(\d{2,3})\s*mm", blob)
-    if m:
-        c["width_mm"] = int(m.group(1))
-    m = re.search(r"(\d{3,4})\s*dpi", blob, re.I)
-    if m:
-        c["dpi"] = int(m.group(1))
-    m = re.search(r"(\d{1,2}(?:\.\d)?)\s*(?:pt|point)\b", blob, re.I)
-    if m:
-        c["min_font_pt"] = float(m.group(1))
+    measures = {
+        "width_mm": (("width_mm", "print_width_mm", "print_width"), r"mm|毫米"),
+        "dpi": (("dpi", "png_dpi", "resolution_dpi", "resolution"), r"dpi"),
+        "min_font_pt": (("min_font_pt", "minimum_font_pt", "min_font_size_pt"), r"pt|points?"),
+    }
+    sources = [wo, case]
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        for section in (source.get("export"), source.get("export_constraints"), source.get("constraints"), source):
+            if not isinstance(section, dict):
+                continue
+            for key, (aliases, unit) in measures.items():
+                for alias in aliases:
+                    raw = section.get(alias)
+                    match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(?:" + unit + r")?\s*", str(raw), re.I)
+                    if not match:
+                        continue
+                    value = float(match[1])
+                    if math.isfinite(value) and value > 0 and (key != "dpi" or value.is_integer()):
+                        c.setdefault(key, int(value) if key == "dpi" else value)
+                        break
+    for key, (_, unit) in measures.items():
+        if key not in c:
+            match = re.search(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:" + unit + r")(?![a-z])", blob, re.I)
+            if match:
+                value = float(match[1])
+                if math.isfinite(value) and value > 0 and (key != "dpi" or value.is_integer()):
+                    c[key] = int(value) if key == "dpi" else value
     c["formats"] = sorted({f.lower() for f in re.findall(r"\b(svg|pdf|png|tiff?|eps)\b", blob, re.I)})
     if re.search(r"cmyk", blob, re.I):
         c["cmyk"] = True
@@ -605,7 +626,6 @@ def write_result(a, spec, idx, res, sc, exp, issues, facts, notes, constraints, 
         "compliance_checks": checks,
         "exceptions": exceptions,
     }
-    fields = FB.contract_fields(case)
     if res.get("mode") == "draw" and spec["figure"].get("kind") == "schematic":
         detached = {i["where"] for i in issues if i["code"] == "MEMBERSHIP_UNVERIFIED"}
         hierarchy = []
@@ -661,27 +681,8 @@ def write_result(a, spec, idx, res, sc, exp, issues, facts, notes, constraints, 
                                      {"l": "left", "r": "right", "t": "top", "b": "bottom"}[side],
                                      round(pt[0], 3), round(pt[1], 3), " ".join(edge["anchors"])))
         values["content_map"]["connection_ports"] = interfaces
-    result, unfilled = {}, []
-    for f in fields:
-        if f in values:
-            result[f] = values[f]
-            continue
-        wset = set(re.split(r"[^a-z]+", f.lower()))
-        if wset & {"exception", "exceptions", "limits", "limitation", "uncertainty", "warnings", "issues"}:
-            result[f] = values["exceptions"]
-        elif wset & {"evidence", "map", "mapping", "content", "provenance", "source", "sources", "record", "records"} and not wset & {"editable"}:
-            result[f] = values["content_map"]
-        elif wset & {"render", "export", "pdf", "preview", "png"}:
-            result[f] = values["export_artifact"]
-        elif wset & {"compliance", "checks", "check", "validation"}:
-            result[f] = values["compliance_checks"]
-        elif wset & {"editable", "svg", "diagram", "figure", "layered"}:
-            result[f] = values["editable_source"]
-        else:
-            result[f] = None
-            unfilled.append(f)
-    result.setdefault("case_id", case_id)
-    status = FB.contract_status(case, result, status, exceptions)
+    result, unfilled = FB.contract_result(case, values)
+    status = result["status"]
     if final:
         log(w, "make: status %s" % status)
         state = load_state(w)
@@ -1257,7 +1258,6 @@ def make_edit(a, quiet=False):
     if proof:
         checks.append({"check": "outside_plan_selection", "status": "pass",
                        "detail": "%d unselected elements retained across plan replay" % proof["unchanged_outside_selection"]})
-    fields = FB.contract_fields(case)
     values = {"case_id": (case or {}).get("case_id") or (case or {}).get("id") or "unknown", "status": status,
               "editable_source": {"svg": final_svg, "source_svg": src, "format": "SVG edited in place", "sha256": final_hash, "edit_record": os.path.join(out, "edit_record.md")},
               "export_artifact": {"png": png if os.path.exists(png) else None, "pdf": pdf if os.path.exists(pdf) else None, "svg": final_svg, "dpi": dpi, "renderer": (facts.get("export") or {}).get("renderer"), "fonts": (facts.get("export") or {}).get("pdf_fonts")},
@@ -1266,17 +1266,9 @@ def make_edit(a, quiet=False):
     if plan:
         values["editable_source"]["plan"] = os.path.join(out, "figure.plan.json")
         values["content_map"]["proof"] = os.path.join(out, "edit_proof.json")
-    result = {}
-    for f in fields:
-        if f in values:
-            result[f] = values[f]
-            continue
-        wset = set(re.split(r"[^a-z]+", f.lower()))
-        result[f] = values["exceptions"] if wset & {"exception", "exceptions", "limits", "uncertainty", "warnings"} else values["content_map"] if wset & {"evidence", "map", "mapping", "content", "provenance", "source"} and not wset & {"editable"} else \
-            values["export_artifact"] if wset & {"render", "export", "pdf", "preview", "png"} else values["compliance_checks"] if wset & {"compliance", "checks", "check", "validation"} else values["editable_source"] if wset & {"editable", "svg", "diagram", "figure"} else None
-    result.setdefault("case_id", values["case_id"])
-    status = FB.contract_status(case, result, status, exceptions)
-    result["_meta"] = {"tool": skill_conf().get("name"), "mode": "edit", "generated_at": now(), "elapsed_s": load_state(w)["elapsed_s"], "facts": facts}
+    result, unfilled = FB.contract_result(case, values)
+    status = result["status"]
+    result["_meta"] = {"tool": skill_conf().get("name"), "mode": "edit", "unfilled_fields": unfilled, "generated_at": now(), "elapsed_s": load_state(w)["elapsed_s"], "facts": facts}
     jsave(os.path.join(out, "result.json"), result)
     jsave(os.path.join(out, "issues.json"), issues)
     if not quiet:

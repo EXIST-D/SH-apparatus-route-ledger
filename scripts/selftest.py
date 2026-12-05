@@ -90,6 +90,67 @@ def review_cases(cases, tmp, check):
         check(len(set(strokes)) == 3, "three stream media are distinguishable in monochrome")
 
 
+def check_output_contract(tmp, check):
+    base = Path(tmp) / "typed-contract"
+    inp, out = base / "input", base / "out"
+    inp.mkdir(parents=True)
+    (inp / "source.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="100" viewBox="0 0 240 100">'
+        '<text id="label" x="20" y="60" font-size="24">Before</text></svg>', encoding="utf-8")
+    (inp / "figure-workorder.json").write_text(
+        '{"mode":"edit","source_svg":"source.svg"}', encoding="utf-8")
+    env = dict(os.environ, FIGCTL_INPUT=str(inp), FIGCTL_WORK=str(base / "work"), FIGCTL_OUT=str(out))
+    fields = {"case_id": "string", "status": "string", "editable_source": "string",
+              "export_artifact": "array", "content_map": "object", "compliance_checks": "array",
+              "exceptions": "array"}
+    properties = {key: {"type": kind} for key, kind in fields.items()}
+    schema = {"type": "object", "properties": properties, "required": list(fields)}
+    case = {"case_id": "typed-contract", "output_contract": schema}
+
+    def write_case():
+        (inp / "case.json").write_text(json.dumps(case), encoding="utf-8")
+
+    write_case()
+    edit = ("=== edit label\nop: replace_text\ntarget: label\nold: Before\n"
+            "text: After\nreason: Update the supplied label\n")
+    for command, stdin in (("prepare", None), ("edit", edit)):
+        result = run([command], env, stdin)
+        check(result.returncode == 0, "contract test runs " + command)
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    check(result.get("status") == "success" and set(fields).issubset(result),
+          "JSON Schema uses its actual field names")
+    editable = result.get("editable_source")
+    exports = result.get("export_artifact")
+    check(isinstance(editable, str) and Path(editable).is_file() and
+          isinstance(exports, list) and {Path(p).suffix for p in exports} == {".png", ".pdf"} and
+          all(Path(p).is_file() for p in exports), "typed artifact fields name produced files")
+
+    properties["operator_note"] = {"type": "string"}
+    schema["required"].append("operator_note")
+    write_case()
+    check(run(["make"], env).returncode == 0, "missing mandatory field keeps the partial deliverable")
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    check(result.get("status") == "partial" and any("operator_note" in item for item in result.get("exceptions", [])),
+          "unavailable mandatory field is reported explicitly")
+    check((out / "figure.svg").is_file() and (out / "figure.pdf").is_file(), "partial result retains the files")
+
+    case["output_contract"] = [dict(name=key, type=kind) for key, kind in fields.items()]
+    case["output_contract"].append(dict(name="operator_note", type="string", required=False))
+    write_case()
+    check(run(["make"], env).returncode == 0, "typed field list rebuilds the result")
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    check(result.get("status") == "success" and "operator_note" not in result,
+          "unavailable optional typed field does not invalidate the result")
+
+    case["output_contract"] = dict(schema, required=list(fields))
+    properties["content_map"] = {"type": "integer"}
+    write_case()
+    check(run(["make"], env).returncode == 0, "incompatible field keeps the partial deliverable")
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    check(result.get("status") == "partial" and any("content_map" in item and "integer" in item
+          for item in result.get("exceptions", [])), "incompatible field type is reported explicitly")
+
+
 def main():
     exp = json.load(open(os.path.join(EX, "expected.json"), encoding="utf-8"))
     tmp = tempfile.mkdtemp(prefix="figctl_selftest_")
@@ -141,6 +202,7 @@ def main():
         cases = Path(EX) / "review-cases.json"
         if cases.exists():
             review_cases(json.loads(cases.read_text(encoding="utf-8")), tmp, check)
+        check_output_contract(tmp, check)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("selftest %s" % ("OK" if ok else "FAILED"))

@@ -224,6 +224,50 @@ else:
     metrics["states"] = dict(drawn=[k for k in ("open","closed","uncertain") if "edge-"+k in ids],
                              exceptions=sorted(i["code"] for i in issues if i["code"] in ("STREAM_INACTIVE","STREAM_UNCERTAIN")))
     ok = ok and metrics["states"] == {"drawn":["open"], "exceptions":["STREAM_INACTIVE","STREAM_UNCERTAIN"]}
+    states = list(csv.DictReader((out / "stream_states.csv").read_text(encoding="utf8").splitlines()))
+    metrics["operating_states"] = {row["edge_id"]: row["state"] for row in states}
+    ok = ok and metrics["operating_states"] == {"closed":"inactive", "open":"active", "uncertain":"unknown"}
+
+    source = ("Cell inlet W1 receives water from outlet P1 on Pump. "
+              "Water is delivered to inlet T1 on Tank by outlet P2 on Pump. "
+              "Pump sends water to Tank beside Monitor.")
+    spec = "=== figure\nkind: apparatus\n" + "".join(
+        node(name.lower(), name) for name in ("Pump", "Cell", "Tank", "Monitor"))
+    spec += edge("receives", "pump", "cell", "material_flow",
+                 "from_port: P1\nto_port: W1")
+    spec += edge("passive", "pump", "tank", "material_flow",
+                 "from_port: P2\nto_port: T1")
+    spec += edge("reversed_receives", "cell", "pump", "material_flow",
+                 "from_port: W1\nto_port: P1")
+    spec += edge("nearby", "pump", "monitor", "material_flow")
+    workorder = {"figure_kind": "apparatus", "export": {"width_mm": 85.5, "dpi": 450,
+                 "min_font_pt": 7.5}}
+    out = run_case("explicit-endpoints", {"source.txt": source,
+                   "figure-workorder.json": json.dumps(workorder)}, spec)
+    ids, print_facts = inspect(out)
+    result = json.loads((out / "result.json").read_text(encoding="utf8"))
+    version = json.loads((out / "figure.source.json").read_text(encoding="utf8"))
+    with Image.open(out / "figure.png") as png:
+        raster_dpi = png.info["dpi"][0]
+    issues = json.loads((out / "issues.json").read_text(encoding="utf8"))
+    outcomes = {i["where"]: i["code"] for i in issues if i["level"] == "error"}
+    metrics["explicit_endpoints"] = {
+        "drawn": [key for key in ("receives", "passive", "reversed_receives", "nearby") if "edge-" + key in ids],
+        "reversed_issue": outcomes.get("edge reversed_receives"),
+        "nearby_issue": outcomes.get("edge nearby"),
+        "minimum_font_requirement": version["figure"].get("min_font_pt"),
+        "reported_dpi": result["export_artifact"]["dpi"],
+        "png_dpi": round(raster_dpi, 2),
+        **print_facts,
+    }
+    ok = ok and metrics["explicit_endpoints"]["drawn"] == ["receives", "passive"]
+    ok = ok and (outcomes.get("edge reversed_receives"), outcomes.get("edge nearby")) == (
+        "STREAM_REVERSED", "STREAM_UNVERIFIED")
+    ok = ok and (print_facts["svg_width"] == "85.5mm" and print_facts["width_mm"] == 85.5
+                 and print_facts["min_pt"] >= 7.5
+                 and abs(print_facts["png_width"] - 85.5 * 450 / 25.4) < 2
+                 and abs(raster_dpi - 450) < 0.1 and result["export_artifact"]["dpi"] == 450
+                 and version["figure"].get("min_font_pt") == 7.5)
 if kind == "schematic":
     source = "Rack is composed of Relay and Motor. Relay activates Motor. Display sits beside Rack."
     spec = "=== figure\nkind: schematic\nwidth_mm: 120\n" + group("rack","Rack")
@@ -254,9 +298,6 @@ if kind == "schematic":
     ok = ok and all(max(abs(x-y) for x,y in zip(rgb,(0,128,128))) < 4 for rgb in (png,pdf))
     ok = ok and max(abs(x-136) for x in peer)<4 and ids["peer"].get("fill")=="#888888"
 else:
-    rows = list(csv.DictReader((out/"stream_states.csv").read_text(encoding="utf8").splitlines()))
-    metrics["operating_states"] = {r["edge_id"]:r["state"] for r in rows}
-    ok = ok and metrics["operating_states"]=={"closed":"inactive","open":"active","uncertain":"unknown"}
     source = ("Pump sends nitrogen to Cell at an unknown rate. "
               "Cell may send water to Tank at an unknown rate. Tank sends readings to Logger.")
     spec = "=== figure\nkind: apparatus\nwidth_mm: 85\n" + "".join(node(n.lower(), n) for n in ("Pump","Cell","Tank","Logger"))

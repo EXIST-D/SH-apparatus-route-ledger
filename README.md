@@ -1,5 +1,12 @@
 # apparatus-route-ledger
 
+## v1.8.0
+
+- Transfer checks bind the source and destination to the stated ports, including passive and receiving clauses and Chinese flow descriptions. Nearby devices do not imply connections.
+- Structured work orders can set print width, raster DPI and minimum text size. A local regression measures 85.5 mm and 450 DPI in the exported files.
+- Result generation supports typed contract fields and reports missing or incompatible required values with a partial status.
+- Local regression covers port geometry, three operating states and source-preserving route edits with browser and offline renderers.
+
 [任务操作说明](SKILL.md) · [规格字段](references/spec-format.md) · [导出参数](references/export-presets.md) · [检查代码](references/checks.md)
 
 ## 安装
